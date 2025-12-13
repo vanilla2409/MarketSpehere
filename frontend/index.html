@@ -2,56 +2,57 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>MarketWeave — Buyer & Seller Marketplace</title>
+  <title>MarketSphere — Buyer & Seller Marketplace</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <!-- Navbar -->
-  <header class="navbar">
-    <div class="logo">MarketWeave</div>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="cart.html">Cart (<span id="navCartCount">0</span>)</a>
-      <a href="seller.html">Seller Dashboard</a>
-      <a href="messages.html">Messages</a>
-      <a href="login.html" id="navAuthLink">Login</a>
-    </nav>
-  </header>
 
-  <!-- Main content -->
-  <main class="container">
-    <!-- Hero -->
-    <section class="hero">
-      <h1>Welcome to MarketWeave</h1>
-      <p class="hero-subtitle">
-        A simple buyer–seller marketplace platform for our DBMS mini project.
-      </p>
-    </section>
+<header class="navbar">
+  <div class="logo">MarketSphere</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Browse Products</a>
+    <a href="cart.html">Cart (<span id="navCartCount">0</span>)</a>
+    <a href="seller.html">Seller</a>
+    <a href="messages.html">Messages</a>
+    <a href="login.html" id="navAuthLink">Login</a>
+  </nav>
+</header>
 
-    <!-- Filters -->
-    <section class="filters">
-      <input type="text" id="searchInput" placeholder="Search products...">
-      <select id="categoryFilter">
-        <option value="">All categories</option>
-        <option value="Electronics">Electronics</option>
-        <option value="Books">Books</option>
-        <option value="Stationery">Stationery</option>
-      </select>
-    </section>
+<main class="container">
 
-    <!-- Products grid -->
-    <section id="productsGrid" class="products-grid">
-      <!-- JS will insert product cards here -->
-    </section>
-  </main>
+  <section class="hero">
+    <h1>Welcome to MarketSphere</h1>
+    <p class="hero-subtitle">
+      MarketSphere is a buyer–seller online marketplace designed as a
+      DBMS mini project. It demonstrates database design, relationships,
+      transactions, and data integrity.
+    </p>
+  </section>
 
-  <!-- Footer -->
-  <footer class="footer">
-    © 2025 MarketWeave — Buyer & Seller Marketplace Platform
-  </footer>
+  <section class="features">
+    <h2>What does MarketSphere offer?</h2>
+    <ul>
+      <li>Users can both buy and sell products</li>
+      <li>Products are organized into categories</li>
+      <li>Orders are handled using database transactions</li>
+      <li>Buyer–seller communication through messages</li>
+      <li>Admin monitoring through audit logs</li>
+    </ul>
+  </section>
 
-  <script src="js/app.js"></script>
-  <script src="js/products.js"></script>
+  <section class="cta">
+    <a href="products.html" class="btn btn-primary">Browse Products</a>
+    <a href="seller.html" class="btn">Start Selling</a>
+  </section>
+
+</main>
+
+<footer class="footer">
+  © 2025 MarketSphere — DBMS Mini Project
+</footer>
+
+<script src="js/app.js"></script>
 </body>
 </html>

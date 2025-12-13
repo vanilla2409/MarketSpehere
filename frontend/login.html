@@ -2,71 +2,35 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>MarketWeave — Login (Demo)</title>
+  <title>MarketSphere — Login</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <!-- Navbar -->
-  <header class="navbar">
-    <div class="logo">MarketWeave</div>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="cart.html">Cart (<span id="navCartCount">0</span>)</a>
-      <a href="seller.html">Seller Dashboard</a>
-      <a href="messages.html">Messages</a>
-      <a href="login.html" id="navAuthLink">Login</a>
-    </nav>
-  </header>
 
-  <main class="container">
-    <h1>Login (Demo)</h1>
-    <p class="hero-subtitle">
-      This is a demo login for MarketWeave — a buying and selling marketplace.
-      In the real system, it will be connected to the Users table in the database.
-    </p>
+<header class="navbar">
+  <div class="logo">MarketSphere</div>
+</header>
 
-    <section class="login-box">
-      <form id="loginForm">
-        <label>
-          Full Name
-          <input type="text" id="fullName" required>
-        </label>
+<main class="container">
+  <h1>Login (Demo)</h1>
 
-        <label>
-          Email
-          <input type="email" id="email" required>
-        </label>
+  <form id="loginForm" class="login-box">
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
 
-        <label>
-          Password
-          <input type="password" id="password" required>
-        </label>
+    <button class="btn btn-primary" type="submit">Login</button>
+  </form>
 
-        <label>
-          Role (for this marketplace)
-          <select id="role">
-            <option value="Buyer">Buyer</option>
-            <option value="Seller">Seller</option>
-            <option value="Buyer & Seller">Buyer & Seller</option>
-          </select>
-        </label>
+  <p class="note">
+    After login, the user can both <strong>buy</strong> and <strong>sell</strong>
+    products. In the real system, login will be connected to the Users table
+    in the database.
+  </p>
+</main>
 
-        <button type="submit" class="btn btn-primary">Login (Demo)</button>
-      </form>
-      <p class="hero-subtitle" style="margin-top:12px;">
-        After login, you can browse as a <strong>buyer</strong>, and if you select
-        <strong>Seller</strong> or <strong>Buyer &amp; Seller</strong>, you can also manage products
-        in the Seller Dashboard (conceptually).
-      </p>
-    </section>
-  </main>
-
-  <footer class="footer">
-    © 2025 MarketWeave — Buyer & Seller Marketplace Platform
-  </footer>
-
-  <script src="js/app.js"></script>
-  <script src="js/login.js"></script>
+<script src="js/app.js"></script>
+<script src="js/login.js"></script>
 </body>
 </html>

@@ -1,5 +1,10 @@
 // Home page product listing + search/filter + product detail page
 
+if (typeof mockProducts === "undefined") {
+  console.error("mockProducts not found. Check app.js");
+}
+
+
 document.addEventListener("DOMContentLoaded", () => {
   const productsGrid = document.getElementById("productsGrid");
   const searchInput = document.getElementById("searchInput");
