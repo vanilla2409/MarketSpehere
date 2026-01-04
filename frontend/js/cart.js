@@ -75,13 +75,75 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Demo checkout: just clear cart and show message
-      saveCart([]);
-      renderCart();
-      checkoutMessage.textContent =
-        "Order placed successfully! (Demo: real checkout will insert into Orders, OrderItems, and update stock in DB.)";
+      // If user has a backend token, call the real checkout API
+      const token = localStorage.getItem('mw_token');
+      if (!token) {
+        checkoutMessage.textContent =
+          "Please log in to complete checkout. (Demo mode: add a token to localStorage as 'mw_token' or implement login.)";
+        return;
+      }
+
+      checkoutMessage.textContent = 'Processing order...';
+
+      fetch(`${API_BASE}/api/checkout`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ items: cart })
+      })
+        .then(res => res.json().then(body => ({ status: res.status, body })))
+        .then(({ status, body }) => {
+          if (status === 200) {
+            // Success!
+            saveCart([]);
+            renderOrderSummary(body.order_id, cart); // Pass the cart copy we just sent
+          } else if (status === 401) {
+            checkoutMessage.textContent = 'Unauthorized — please log in.';
+          } else {
+            checkoutMessage.textContent = 'Checkout failed: ' + (body.error || 'Unknown error');
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          checkoutMessage.textContent = 'Checkout failed: network error';
+        });
     });
   }
+
+  function renderOrderSummary(orderId, items) {
+    let total = 0;
+    const itemsHtml = items.map(item => {
+      total += item.price * item.qty;
+      return `
+        <div style="display:flex; justify-content:space-between; padding: 5px 0; border-bottom: 1px solid #eee;">
+          <span>${item.title} (x${item.qty})</span>
+          <span>₹${item.price * item.qty}</span>
+        </div>
+      `;
+    }).join('');
+
+    cartItemsEl.innerHTML = `
+      <div style="background: #e6fffa; padding: 20px; border-radius: 8px; text-align: center;">
+        <h2 style="color: #008000;">Order Placed Successfully!</h2>
+        <p>Order ID: <strong>#${orderId}</strong></p>
+        <div style="text-align: left; margin: 20px 0; background: white; padding: 15px; border-radius: 5px;">
+          ${itemsHtml}
+          <div style="display:flex; justify-content:space-between; margin-top: 10px; font-weight: bold;">
+            <span>Total Paid</span>
+            <span>₹${total}</span>
+          </div>
+        </div>
+        <p>Your items will be shipped soon.</p>
+        <a href="products.html" class="btn btn-primary">Continue Shopping</a>
+      </div>
+    `;
+    cartTotalEl.parentElement.style.display = "none"; // Hide the old total bar
+    checkoutBtn.style.display = "none";
+    checkoutMessage.innerHTML = "";
+  }
+
 
   renderCart();
 });

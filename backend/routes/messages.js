@@ -6,7 +6,7 @@ router.post("/", auth, async (req, res) => {
   const { receiver_id, message } = req.body;
 
   await pool.query(
-    "INSERT INTO messages (sender_id, receiver_id, message) VALUES (?, ?, ?)",
+    "INSERT INTO messages (sender_id, receiver_id, content) VALUES (?, ?, ?)",
     [req.user.user_id, receiver_id, message]
   );
 

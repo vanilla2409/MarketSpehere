@@ -6,54 +6,62 @@ router.post("/", auth, async (req, res) => {
   const conn = await pool.getConnection();
 
   try {
-    await conn.beginTransaction();
-
-    // 1. Get cart items
-    const [cartItems] = await conn.query(
-      `SELECT c.product_id, c.quantity, p.price
-       FROM cart c
-       JOIN products p ON c.product_id = p.id
-       WHERE c.user_id = ?`,
-      [req.user.user_id]
-    );
-
-    if (cartItems.length === 0) {
-      await conn.rollback();
-      return res.status(400).json({ error: "Cart is empty" });
+    const { items } = req.body;
+    
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: "Cart is empty or invalid format" });
     }
 
-    // 2. Calculate total
-    const total = cartItems.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0
-    );
+    await conn.beginTransaction();
 
-    // 3. Create order (✅ uses `total`)
+    // 1. Validate items and Calculate total
+    // We must fetch prices from DB to avoid client-side price manipulation
+    let total = 0;
+    const finalItems = [];
+
+    for (const item of items) {
+       const [rows] = await conn.query("SELECT price, quantity, seller_id FROM products WHERE product_id = ?", [item.id]);
+       if (!rows.length) {
+         throw new Error(`Product ${item.id} not found`);
+       }
+       const product = rows[0];
+       
+       if (product.quantity < item.qty) {
+         throw new Error(`Insufficient stock for product ${item.id}`);
+       }
+       
+       total += product.price * item.qty;
+       finalItems.push({
+         product_id: item.id,
+         quantity: item.qty,
+         price: product.price,
+         seller_id: product.seller_id
+       });
+    }
+
+    // 3. Create order
     const [orderResult] = await conn.query(
-      "INSERT INTO orders (user_id, total) VALUES (?, ?)",
+      "INSERT INTO orders (buyer_id, total_amount) VALUES (?, ?)",
       [req.user.user_id, total]
     );
 
     const orderId = orderResult.insertId;
 
     // 4. Insert order items + update stock
-    for (const item of cartItems) {
+    for (const item of finalItems) {
       await conn.query(
-        "INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)",
-        [orderId, item.product_id, item.quantity, item.price]
+        "INSERT INTO order_items (order_id, product_id, seller_id, quantity, unit_price) VALUES (?, ?, ?, ?, ?)",
+        [orderId, item.product_id, item.seller_id, item.quantity, item.price]
       );
 
       await conn.query(
-        "UPDATE products SET stock = stock - ? WHERE id = ?",
+        "UPDATE products SET quantity = quantity - ? WHERE product_id = ?",
         [item.quantity, item.product_id]
       );
     }
 
-    // 5. Clear cart
-    await conn.query(
-      "DELETE FROM cart WHERE user_id = ?",
-      [req.user.user_id]
-    );
+    // 5. No need to clear DB cart as we use localStorage
+
 
     await conn.commit();
     res.json({ success: true, order_id: orderId });

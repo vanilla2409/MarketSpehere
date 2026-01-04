@@ -2,6 +2,7 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const path = require('path');
 
 const app = express();
 
@@ -11,6 +12,9 @@ const app = express();
 app.use(cors()); // allow frontend / Postman
 app.use(express.json()); // parse JSON bodies
 app.use(express.urlencoded({ extended: true })); // parse form data
+
+// Serve frontend static files
+app.use(express.static(path.join(__dirname, '../frontend')));
 
 /* =========================
    BASE ROUTE
@@ -46,4 +50,10 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`✅ Server running on port ${PORT}`);
+});
+
+// Fallback: serve index.html for any non-API route (keeps multi-page static working)
+app.get('*', (req, res) => {
+   if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'Not found' });
+   res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });

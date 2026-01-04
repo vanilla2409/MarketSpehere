@@ -1,23 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <title>MarketSphere — Seller Dashboard</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
   <!-- Navbar -->
   <header class="navbar">
     <div class="logo">MarketSphere</div>
-   <nav>
-  <a href="index.html">Home</a>
-  <a href="products.html">Browse Products</a>
-  <a href="cart.html">Cart (<span id="navCartCount">0</span>)</a>
-  <a href="seller.html">Seller</a>
-  <a href="messages.html">Messages</a>
-  <a href="login.html" id="navAuthLink">Login</a>
-</nav>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Browse Products</a>
+      <a href="cart.html">Cart (<span id="navCartCount">0</span>)</a>
+      <a href="seller.html">Seller</a>
+      <a href="messages.html">Messages</a>
+      <a href="login.html" id="navAuthLink">Login</a>
+    </nav>
 
   </header>
 
@@ -26,13 +28,40 @@
 
     <section class="seller-summary">
       <h2>Overview</h2>
-      <p>Total products listed: <span id="sellerProductCount">0</span></p>
+      <p>Welcome, <span id="sellerName">Seller</span>.</p>
+    </section>
+
+    <section class="add-product-section"
+      style="margin: 2rem 0; padding: 1rem; border: 1px solid #ddd; border-radius: 8px;">
+      <h2>List a New Product</h2>
+      <form id="addProductForm">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <input type="text" id="prodTitle" placeholder="Product Title" required>
+          <input type="number" id="prodPrice" placeholder="Price (₹)" required>
+          <input type="number" id="prodStock" placeholder="Stock Quantity" required>
+          <input type="text" id="prodImage" placeholder="Image URL (optional)">
+        </div>
+        <textarea id="prodDesc" placeholder="Product Description" rows="4" style="width: 100%; margin-top: 1rem;"
+          required></textarea>
+
+        <button class="btn btn-primary" type="submit" style="margin-top: 1rem;">Publish Product</button>
+      </form>
+      <div id="sellerMessage" style="margin-top: 10px;"></div>
     </section>
 
     <section class="seller-products">
       <h2>My Products</h2>
       <div id="sellerProductsGrid" class="products-grid">
         <!-- JS will render seller products here -->
+      </div>
+      </div>
+    </section>
+
+    <section class="seller-sales" style="margin-top: 2rem;">
+      <h2>Incoming Orders (Sales)</h2>
+      <div id="sellerSalesList">
+        <!-- JS will render sales here -->
+        <p>Loading sales...</p>
       </div>
     </section>
   </main>
@@ -45,4 +74,5 @@
   <script src="js/app.js"></script>
   <script src="js/seller.js"></script>
 </body>
+
 </html>
