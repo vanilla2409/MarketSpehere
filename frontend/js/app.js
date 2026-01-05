@@ -35,6 +35,22 @@ function addToCart(product) {
   }
   saveCart(cart);
   alert("Added to cart: " + product.title);
+
+  // Sync to Backend if logged in
+  const token = localStorage.getItem("mw_token");
+  if (token) {
+    fetch(`${API_BASE}/api/cart`, {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ product_id: product.id, quantity: 1 })
+    }).then(res => {
+        if(res.ok) console.log("✅ Cart synced to DB");
+        else console.warn("❌ Cart sync failed");
+    }).catch(err => console.error(err));
+  }
 }
 
 function updateNavCartCount() {
@@ -98,4 +114,45 @@ document.addEventListener("DOMContentLoaded", () => {
       // If not logged in, it will go to login.html as normal
     });
   }
+
+  checkServerStatus();
 });
+
+async function checkServerStatus() {
+  try {
+    const res = await fetch(`${API_BASE}/`);
+    if (res.ok) {
+      console.log("✅ Backend is connected");
+      const banner = document.getElementById("server-status-banner");
+      if (banner) banner.remove();
+    }
+  } catch (err) {
+    console.warn("Backend not reachable");
+    showServerDownBanner();
+  }
+}
+
+function showServerDownBanner() {
+  if (document.getElementById("server-status-banner")) return;
+
+  const banner = document.createElement("div");
+  banner.id = "server-status-banner";
+  banner.style.position = "fixed";
+  banner.style.top = "0";
+  banner.style.left = "0";
+  banner.style.width = "100%";
+  banner.style.backgroundColor = "#ff4444";
+  banner.style.color = "white";
+  banner.style.textAlign = "center";
+  banner.style.padding = "10px";
+  banner.style.zIndex = "10000";
+  banner.style.fontWeight = "bold";
+  banner.innerHTML = `
+    ⚠️ Backend Server is Offline. 
+    <span style="font-weight:normal; margin-left:10px;">
+      Please run <code>start_app.bat</code> from your project folder to enable Login/Register.
+    </span>
+    <button onclick="this.parentElement.remove()" style="margin-left:15px; background:none; border:1px solid white; color:white; cursor:pointer; padding:2px 5px;">Dismiss</button>
+  `;
+  document.body.prepend(banner);
+}

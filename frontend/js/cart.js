@@ -4,8 +4,34 @@ document.addEventListener("DOMContentLoaded", () => {
   const checkoutBtn = document.getElementById("checkoutBtn");
   const checkoutMessage = document.getElementById("checkoutMessage");
 
-  function renderCart() {
-    const cart = getCart();
+  async function renderCart() {
+    let cart = [];
+    const token = localStorage.getItem("mw_token");
+    
+    if (token) {
+        // Logged in: Fetch from Server
+        try {
+            const res = await fetch(`${API_BASE}/api/cart`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                cart = await res.json();
+                // Optional: Update localStorage to match server
+                localStorage.setItem("mw_cart", JSON.stringify(cart));
+            } else {
+                console.warn("Failed to fetch server cart, falling back to local");
+                cart = getCart();
+            }
+        } catch(e) {
+            console.error(e);
+            cart = getCart();
+        }
+    } else {
+        // Guest: LocalStorage
+        cart = getCart();
+    }
+    
+    // Continue with rendering...
     cartItemsEl.innerHTML = "";
 
     if (!cart.length) {
@@ -65,6 +91,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
     saveCart(cart);
     renderCart();
+
+    // Sync to backend if logged in
+    const token = localStorage.getItem("mw_token");
+    if (token) {
+      const newQty = item.qty > 0 ? item.qty : 0;
+      
+      if (newQty === 0) {
+        // Delete from backend
+        fetch(`${API_BASE}/api/cart/${productId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        }).then(res => {
+          if (res.ok) console.log("✅ Item removed from DB");
+          else console.warn("❌ Failed to remove from DB");
+        }).catch(err => console.error(err));
+      } else {
+        // Update quantity in backend
+        fetch(`${API_BASE}/api/cart/${productId}`, {
+          method: 'PUT',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ quantity: newQty })
+        }).then(res => {
+          if (res.ok) console.log("✅ Quantity updated in DB");
+          else console.warn("❌ Failed to update quantity in DB");
+        }).catch(err => console.error(err));
+      }
+    }
   }
 
   if (checkoutBtn) {
